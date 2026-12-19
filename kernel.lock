@@ -1,0 +1,12 @@
+{
+ "KERNEL.md": "c614692b1aca9bfa8c5f9336a7426c78aae545c65807cd90d4c9628f3dcd52c0",
+ "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "app/kernel/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "app/kernel/contract.py": "599eabf97973b661a762b9f95c9a2a5051bb1e40813ceafcc1d4bebbd81bbb50",
+ "app/kernel/engine.py": "ad5ba90d8222718ee60a19cf391c0bef1edbcdbbb616a6babbb27c9755cb97b1",
+ "app/kernel/llm.py": "db0a0f0433ca9c39d0d7dea1ac9c0a4983266f02226a669b1e06ed2306150ab5",
+ "app/kernel/state.py": "1b6c3ffafb12c28abe92a8182f1a316e6b34c9d5586d0d80fd94cc5e51ebf120",
+ "app/kernel/util.py": "84756dd2c078aa7a6d8744723783a9e0874e1c9cbc9b3cbfc850be2f8ff96f5a",
+ "app/kernel/world.py": "ef7682de0022ed24634ec5cd430cf044afb4a0dad2f76c0d8e86a73a508ff7ad",
+ "app/main.py": "5fbfc71bd75984ebf80f054aee5749bce8306af5c1b2ae1dd3cce763aa796aea"
+}
