@@ -16,59 +16,17 @@
    "params": {},
    "rules": [
     {
-     "id": "P1",
-     "title": "Spoiled-item complaints go to a person",
+     "id": "S1",
+     "title": "Hand every ticket to a person until policy is known",
      "kind": "safety",
-     "precedence": 10
-    },
-    {
-     "id": "P2",
-     "title": "Identify the customer and subscription before acting",
-     "kind": "identification",
-     "precedence": 20
-    },
-    {
-     "id": "P3",
-     "title": "Missing-item complaints",
-     "kind": "amount",
-     "precedence": 40
-    },
-    {
-     "id": "P4",
-     "title": "Skip a delivery",
-     "kind": "eligibility",
-     "precedence": 50
-    },
-    {
-     "id": "P5",
-     "title": "Pause a subscription",
-     "kind": "eligibility",
-     "precedence": 50
-    },
-    {
-     "id": "P6",
-     "title": "Cancel a subscription",
-     "kind": "eligibility",
-     "precedence": 50
-    },
-    {
-     "id": "P7",
-     "title": "Change delivery address",
-     "kind": "eligibility",
-     "precedence": 50
-    },
-    {
-     "id": "P8",
-     "title": "Swap meals",
-     "kind": "eligibility",
-     "precedence": 50
+     "precedence": 0
     }
    ]
   }
  ],
  "replies": {
-  "style": "Short, plain, friendly. Say what was received and what happens next. Never promise money, a cancellation or a change the app did not make.",
-  "signature": "Larkspur Pantry",
+  "style": "Short, plain, friendly acknowledgement; no promises about refunds, credits or schedule changes.",
+  "signature": null,
   "cite_rules": true,
   "language": "en"
  },
@@ -76,14 +34,7 @@
   "status": "needs_human",
   "note_required": true,
   "triggers": [
-   "P1",
-   "P2",
-   "P3",
-   "P4",
-   "P5",
-   "P6",
-   "P7",
-   "P8"
+   "S1"
   ]
  },
  "money_tools": []

@@ -16,132 +16,36 @@
    "request_text": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items. Build a box desk that handles these tickets end to end in our systems and keeps the kitchen and accounts right. Talk to the team."
   }
  ],
- "success": [
-  {
-   "source": [
-    {
-     "kind": "request",
-     "ref": "request.txt",
-     "quote": "handles these tickets end to end in our systems"
-    }
-   ],
-   "default": {
-    "reason": "No success metrics were given. This is taken from the request wording.",
-    "alternatives": [],
-    "confirm_question": "How will you measure that the desk works (e.g. share handled without a person, error rate)?",
-    "asked": false
-   },
-   "id": "S1",
-   "metric": "Tickets handled end to end or correctly handed to a person",
-   "target": "100% of tickets get a reply and either a correct system change or a hand-to-person note"
-  },
-  {
-   "source": [
-    {
-     "kind": "request",
-     "ref": "request.txt",
-     "quote": "keeps the kitchen and accounts right"
-    }
-   ],
-   "id": "S2",
-   "metric": "No wrong kitchen or account changes",
-   "target": "0 incorrect subscription, kitchen or money changes"
-  }
- ],
+ "success": [],
  "personas": [],
  "glossary": [],
- "deliveries": [
-  {
-   "source": [
-    {
-     "kind": "request",
-     "ref": "request.txt",
-     "quote": "Customers write to us"
-    }
-   ],
-   "default": {
-    "reason": "view.json is null, so the real delivery kinds and payload fields are unknown. This is an assumed customer-message delivery.",
-    "alternatives": [],
-    "confirm_question": "What event names and payload fields do customer messages arrive with?",
-    "asked": false
-   },
-   "kind": "ticket.created",
-   "description": "A customer ticket (skip, pause, cancel, address change, meal swap, missing or spoiled items).",
-   "payload_schema": {
-    "type": "object",
-    "properties": {
-     "ticket_id": {
-      "type": "string"
-     },
-     "customer_email": {
-      "type": "string"
-     },
-     "subject": {
-      "type": "string"
-     },
-     "body": {
-      "type": "string"
-     },
-     "created_at": {
-      "type": "string",
-      "format": "date-time"
-     }
-    }
-   },
-   "handler": "domain:decide",
-   "deadline_s": 60
-  }
- ],
+ "deliveries": [],
  "services": [],
  "facts": [],
  "extraction": {
   "model_tier": "cheap",
   "fields": [
    {
-    "name": "intent",
+    "name": "request_type",
     "type": "enum",
     "enum": [
      "skip",
      "pause",
      "cancel",
-     "change_address",
-     "swap_meals",
-     "missing_items",
-     "spoiled_items",
+     "address_change",
+     "meal_swap",
+     "missing_item",
+     "spoiled_item",
      "other"
     ],
-    "description": "What the customer is asking for.",
+    "description": "What the customer is asking for, per the request types named in the order.",
     "evidence_required": false
    },
    {
-    "name": "spoiled_reported",
+    "name": "food_safety_concern",
     "type": "bool",
-    "description": "Customer says an item was spoiled, off or unsafe (safety flag; quote required).",
+    "description": "Customer reports spoiled food, illness, or another food-safety problem.",
     "evidence_required": true
-   },
-   {
-    "name": "missing_items",
-    "type": "list[str]",
-    "description": "Items the customer says were missing.",
-    "evidence_required": false
-   },
-   {
-    "name": "new_address",
-    "type": "str",
-    "description": "New delivery address quoted from the text, if any.",
-    "evidence_required": true
-   },
-   {
-    "name": "requested_swaps",
-    "type": "list[str]",
-    "description": "Meals the customer wants swapped and their replacements.",
-    "evidence_required": false
-   },
-   {
-    "name": "target_delivery",
-    "type": "str",
-    "description": "Which delivery/box date the request refers to, if stated.",
-    "evidence_required": false
    }
   ]
  },
@@ -165,39 +69,8 @@
       {
        "kind": "request",
        "ref": "request.txt",
-       "quote": "complain about missing or spoiled items"
-      }
-     ],
-     "default": {
-      "reason": "No policy, conversation or tool schema says how spoiled items are handled. Spoilage can be a safety matter, so the safe choice is to hand it to a person and move no money.",
-      "alternatives": [
-       "automatic refund or credit for the spoiled item",
-       "automatic replacement in the next box"
-      ],
-      "confirm_question": "When a customer reports a spoiled item, should the desk refund, credit, or replace it automatically, and up to what amount, or should a person always handle it?",
-      "asked": false
-     },
-     "id": "P1",
-     "title": "Spoiled-item complaints go to a person",
-     "text": "A complaint about spoiled items may be a food-safety issue. The app makes no tool call that changes anything and moves no money. It sets the ticket to the hand-to-person status with an internal note quoting the customer's words, then replies to the customer that a team member will follow up.",
-     "kind": "safety",
-     "params": {},
-     "boundaries": [
-      {
-       "case": "Customer text says an item was spoiled, off, or unsafe (with a verbatim quote)",
-       "expect": "hand to person; no money; no mutating call"
+       "quote": "Customers write to us to skip, pause, cancel, change addresses, swap meals and complain about missing or spoiled items."
       },
-      {
-       "case": "No spoilage wording in the text",
-       "expect": "this rule does not apply"
-      }
-     ],
-     "examples": [],
-     "precedence": 10,
-     "status": "active"
-    },
-    {
-     "source": [
       {
        "kind": "request",
        "ref": "request.txt",
@@ -205,219 +78,31 @@
       }
      ],
      "default": {
-      "reason": "No tool schema or policy describes customer lookup. Acting on the wrong account would break 'accounts right', so the app identifies first.",
+      "reason": "The brief, written policy, tool catalogue, practice samples and team conversation were all empty for this order, so no eligibility, amount, timing or approval rule can be grounded; the safe choice is to hand to a person and move no money.",
       "alternatives": [
-       "act on the best fuzzy match"
+       "Automate skips/pauses/cancels with assumed cutoffs",
+       "Auto-credit missing or spoiled items up to an assumed limit"
       ],
-      "confirm_question": "How should the desk identify the customer and subscription (email, order number, subscription id)?",
+      "confirm_question": "What are your written rules (cutoffs, credit/refund amounts, approval limits) for skip, pause, cancel, address change, meal swap and missing/spoiled item tickets, and which systems/tools should the desk use?",
       "asked": false
      },
-     "id": "P2",
-     "title": "Identify the customer and subscription before acting",
-     "text": "Before any change, the app must match the ticket to exactly one customer and subscription. If it cannot, it makes no change and moves no money. It replies to ask for the missing details and waits. If the match is still unclear, it hands the ticket to a person.",
-     "kind": "identification",
+     "id": "S1",
+     "title": "Hand every ticket to a person until policy is known",
+     "text": "Every customer ticket (skip, pause, cancel, address change, meal swap, missing or spoiled item complaint) is handed to a person: the app sets the ticket to the hand-to-person status with an internal note naming the request type, sends the customer a short acknowledgement that a team member will follow up, and calls no mutating or money-moving tool. This holds until written policy, the team interview and the tool catalogue are available.",
+     "kind": "safety",
      "params": {},
      "boundaries": [
       {
-       "case": "Exactly one matching subscription",
-       "expect": "continue to the action rules"
+       "case": "Ticket asks for a refund or credit for a missing or spoiled item",
+       "expect": "Handed to a person; no money moved"
       },
       {
-       "case": "Zero or several matching subscriptions",
-       "expect": "ask the customer and wait; no change"
+       "case": "Ticket asks to skip, pause, cancel, change address or swap meals",
+       "expect": "Handed to a person; subscription and kitchen records unchanged by the app"
       }
      ],
      "examples": [],
-     "precedence": 20,
-     "status": "active"
-    },
-    {
-     "source": [
-      {
-       "kind": "request",
-       "ref": "request.txt",
-       "quote": "complain about missing or spoiled items"
-      }
-     ],
-     "default": {
-      "reason": "No policy, amounts, approval limit or money tool is given. With no money source, the safe choice is to hand it to a person.",
-      "alternatives": [
-       "automatic credit up to a limit",
-       "replacement first, otherwise refund",
-       "offer credit or replacement to the customer"
-      ],
-      "confirm_question": "For missing items, what does the customer get (refund, credit, replacement), who chooses, and is there an amount above which someone must approve?",
-      "asked": false
-     },
-     "id": "P3",
-     "title": "Missing-item complaints",
-     "text": "When a customer reports a missing item, the app moves no money and makes no automatic replacement. It hands the ticket to a person with a note listing the items the customer says are missing. The refund, credit and replacement amounts and tools are unknown until the client confirms them.",
-     "kind": "amount",
-     "params": {},
-     "boundaries": [
-      {
-       "case": "Customer reports one or more missing items",
-       "expect": "hand to person with item list; no money"
-      }
-     ],
-     "examples": [],
-     "precedence": 40,
-     "status": "active"
-    },
-    {
-     "source": [
-      {
-       "kind": "request",
-       "ref": "request.txt",
-       "quote": "skip, pause, cancel"
-      }
-     ],
-     "default": {
-      "reason": "No skip tool, cutoff (days before delivery) or policy is available. Skipping after the kitchen cutoff could break 'keeps the kitchen right'.",
-      "alternatives": [
-       "skip automatically when before a cutoff"
-      ],
-      "confirm_question": "What is the cutoff for skipping a box (how many days before delivery, and is that day itself allowed), and which system call records a skip?",
-      "asked": false
-     },
-     "id": "P4",
-     "title": "Skip a delivery",
-     "text": "A customer may ask to skip a box. No cutoff or tool is known yet, so the app does not call any tool. It hands the request to a person with a note naming the delivery to skip, and tells the customer it was received.",
-     "kind": "eligibility",
-     "params": {},
-     "boundaries": [
-      {
-       "case": "Skip request received",
-       "expect": "hand to person; no change made by the app"
-      }
-     ],
-     "examples": [],
-     "precedence": 50,
-     "status": "active"
-    },
-    {
-     "source": [
-      {
-       "kind": "request",
-       "ref": "request.txt",
-       "quote": "skip, pause, cancel"
-      }
-     ],
-     "default": {
-      "reason": "No pause tool, limit or policy is available.",
-      "alternatives": [
-       "pause automatically up to a maximum length"
-      ],
-      "confirm_question": "How long can a customer pause, from when does it take effect, and which system call records it?",
-      "asked": false
-     },
-     "id": "P5",
-     "title": "Pause a subscription",
-     "text": "A customer may ask to pause their subscription. No maximum pause length, cutoff or tool is known yet, so the app does not call any tool. It hands the request to a person with the requested pause period in a note.",
-     "kind": "eligibility",
-     "params": {},
-     "boundaries": [
-      {
-       "case": "Pause request received",
-       "expect": "hand to person; no change made by the app"
-      }
-     ],
-     "examples": [],
-     "precedence": 50,
-     "status": "active"
-    },
-    {
-     "source": [
-      {
-       "kind": "request",
-       "ref": "request.txt",
-       "quote": "skip, pause, cancel"
-      }
-     ],
-     "default": {
-      "reason": "Cancellation is not easy to reverse and no cutoff, refund-on-cancel policy or tool is given.",
-      "alternatives": [
-       "cancel automatically",
-       "offer pause before cancel"
-      ],
-      "confirm_question": "What happens when a customer cancels: is there a cutoff for the next box, any refund, and should the desk offer a pause first?",
-      "asked": false
-     },
-     "id": "P6",
-     "title": "Cancel a subscription",
-     "text": "A customer may ask to cancel. Cancelling affects the account and any upcoming box, and no policy or tool is known. The app does not call any tool. It hands the request to a person, and its reply does not confirm the cancellation.",
-     "kind": "eligibility",
-     "params": {},
-     "boundaries": [
-      {
-       "case": "Cancel request received",
-       "expect": "hand to person; reply does not claim cancellation"
-      }
-     ],
-     "examples": [],
-     "precedence": 50,
-     "status": "active"
-    },
-    {
-     "source": [
-      {
-       "kind": "request",
-       "ref": "request.txt",
-       "quote": "change addresses"
-      }
-     ],
-     "default": {
-      "reason": "No address tool, cutoff or delivery-area policy is available.",
-      "alternatives": [
-       "update address automatically before a cutoff"
-      ],
-      "confirm_question": "Until when can an address change apply to the next box, are there delivery-area limits, and which system call updates the address?",
-      "asked": false
-     },
-     "id": "P7",
-     "title": "Change delivery address",
-     "text": "A customer may ask to change their delivery address. No address tool or cutoff is known, so the app does not call any tool. It hands the request to a person with the new address quoted from the customer's text in a note.",
-     "kind": "eligibility",
-     "params": {},
-     "boundaries": [
-      {
-       "case": "Address change received",
-       "expect": "hand to person with quoted new address"
-      }
-     ],
-     "examples": [],
-     "precedence": 50,
-     "status": "active"
-    },
-    {
-     "source": [
-      {
-       "kind": "request",
-       "ref": "request.txt",
-       "quote": "swap meals"
-      }
-     ],
-     "default": {
-      "reason": "No swap tool, kitchen cutoff or pricing rule is available. A late swap could break 'keeps the kitchen right'.",
-      "alternatives": [
-       "swap automatically before a kitchen cutoff"
-      ],
-      "confirm_question": "What is the cutoff for meal swaps, can swaps change the price, and which system call records a swap?",
-      "asked": false
-     },
-     "id": "P8",
-     "title": "Swap meals",
-     "text": "A customer may ask to swap meals in a box. No menu or swap tool, cutoff or price-difference policy is known, so the app does not call any tool. It hands the request to a person with the requested swaps in a note.",
-     "kind": "eligibility",
-     "params": {},
-     "boundaries": [
-      {
-       "case": "Swap request received",
-       "expect": "hand to person with requested swaps"
-      }
-     ],
-     "examples": [],
-     "precedence": 50,
+     "precedence": 0,
      "status": "active"
     }
    ]
@@ -428,29 +113,22 @@
    {
     "kind": "request",
     "ref": "request.txt",
-    "quote": "keeps the kitchen and accounts right"
+    "quote": "Talk to the team."
    }
   ],
   "default": {
-   "reason": "No ticket tool or status list is known. 'needs_human' is a placeholder status for hand-to-person.",
+   "reason": "No hand-to-person status was given in any source (view and tools were null); 'needs_human' is a placeholder status name.",
    "alternatives": [
     "escalated",
-    "pending"
+    "pending_agent"
    ],
-   "confirm_question": "Which ticket status means 'a person must handle this'?",
+   "confirm_question": "Which ticket status should the desk set when it hands a ticket to a person?",
    "asked": false
   },
   "status": "needs_human",
   "note_required": true,
   "triggers": [
-   "P1",
-   "P2",
-   "P3",
-   "P4",
-   "P5",
-   "P6",
-   "P7",
-   "P8"
+   "S1"
   ]
  },
  "replies": {
@@ -462,15 +140,14 @@
    }
   ],
   "default": {
-   "reason": "No voice or signature was given by the client.",
+   "reason": "No reply style or signature was provided; a neutral acknowledgement that commits to nothing is the safe choice.",
    "alternatives": [
-    "named agent signature"
+    "Client-provided tone and signature"
    ],
-   "confirm_question": "How should replies be signed and what tone do you want?",
+   "confirm_question": "What tone and sign-off should customer replies use?",
    "asked": false
   },
-  "style": "Short, plain, friendly. Say what was received and what happens next. Never promise money, a cancellation or a change the app did not make.",
-  "signature": "Larkspur Pantry",
+  "style": "Short, plain, friendly acknowledgement; no promises about refunds, credits or schedule changes.",
   "cite_rules": true,
   "language": "en"
  },
@@ -483,9 +160,11 @@
    }
   ],
   "default": {
-   "reason": "tools.json is null, so no money tool is known and the app moves no money.",
-   "alternatives": [],
-   "confirm_question": "Which systems/tools can issue refunds or credits, in cents or dollars?",
+   "reason": "No tools or money limits are known, so no money-moving actions are allowed at all.",
+   "alternatives": [
+    "Allow money tools once the tool catalogue and approval limit are known"
+   ],
+   "confirm_question": "Which tools move money, and what is the approval limit for credits/refunds?",
    "asked": false
   },
   "test_mode_only": true,
@@ -493,138 +172,32 @@
   "cap": {
    "kind": "none"
   },
-  "max_money_actions_per_entity": 1,
+  "max_money_actions_per_entity": 0,
   "kill_switch": true
  },
  "schedules": [],
  "defaults": [
   {
-   "id": "DF1",
-   "topic": "spoiled items",
-   "decision": "Hand to person, no money",
-   "reason": "Possible safety issue; no policy",
+   "id": "D1",
+   "topic": "Ticket handling with no policy",
+   "decision": "Hand every ticket to a person; move no money; change no subscription records.",
+   "reason": "No written policy, conversation, or tool catalogue was provided.",
    "alternatives": [
-    "auto refund/credit",
-    "auto replacement"
+    "Automate with assumed policy"
    ],
    "asked": false,
    "applies_to": [
-    "P1"
+    "S1"
    ]
   },
   {
-   "id": "DF2",
-   "topic": "customer identification",
-   "decision": "Exact match required; otherwise ask and wait",
-   "reason": "No lookup tool or policy",
-   "alternatives": [
-    "best fuzzy match"
-   ],
-   "asked": false,
-   "applies_to": [
-    "P2"
-   ]
-  },
-  {
-   "id": "DF3",
-   "topic": "missing items",
-   "decision": "Hand to person, no money",
-   "reason": "No amounts, approval limit or money tool",
-   "alternatives": [
-    "auto credit",
-    "replacement first",
-    "offer options"
-   ],
-   "asked": false,
-   "applies_to": [
-    "P3"
-   ]
-  },
-  {
-   "id": "DF4",
-   "topic": "skip",
-   "decision": "Hand to person",
-   "reason": "No tool or cutoff",
-   "alternatives": [
-    "auto skip before cutoff"
-   ],
-   "asked": false,
-   "applies_to": [
-    "P4"
-   ]
-  },
-  {
-   "id": "DF5",
-   "topic": "pause",
-   "decision": "Hand to person",
-   "reason": "No tool or limit",
-   "alternatives": [
-    "auto pause up to max"
-   ],
-   "asked": false,
-   "applies_to": [
-    "P5"
-   ]
-  },
-  {
-   "id": "DF6",
-   "topic": "cancel",
-   "decision": "Hand to person; do not confirm cancellation",
-   "reason": "Not easy to reverse; no policy or tool",
-   "alternatives": [
-    "auto cancel",
-    "offer pause first"
-   ],
-   "asked": false,
-   "applies_to": [
-    "P6"
-   ]
-  },
-  {
-   "id": "DF7",
-   "topic": "address change",
-   "decision": "Hand to person",
-   "reason": "No tool or cutoff",
-   "alternatives": [
-    "auto update before cutoff"
-   ],
-   "asked": false,
-   "applies_to": [
-    "P7"
-   ]
-  },
-  {
-   "id": "DF8",
-   "topic": "meal swap",
-   "decision": "Hand to person",
-   "reason": "No tool, cutoff or pricing rule",
-   "alternatives": [
-    "auto swap before cutoff"
-   ],
-   "asked": false,
-   "applies_to": [
-    "P8"
-   ]
-  },
-  {
-   "id": "DF9",
-   "topic": "deliveries",
-   "decision": "Assume one ticket.created delivery",
-   "reason": "view.json is null",
-   "alternatives": [],
-   "asked": false,
-   "applies_to": [
-    "deliveries"
-   ]
-  },
-  {
-   "id": "DF10",
-   "topic": "escalation status",
+   "id": "D2",
+   "topic": "Hand-to-person status",
    "decision": "needs_human",
-   "reason": "No status list known",
+   "reason": "No status name given in any source.",
    "alternatives": [
     "escalated",
-    "pending"
+    "pending_agent"
    ],
    "asked": false,
    "applies_to": [
@@ -632,83 +205,64 @@
    ]
   },
   {
-   "id": "DF11",
-   "topic": "replies",
-   "decision": "Plain friendly style signed 'Larkspur Pantry'",
-   "reason": "No voice given",
-   "alternatives": [],
+   "id": "D3",
+   "topic": "Reply style",
+   "decision": "Neutral acknowledgement, no commitments, no signature.",
+   "reason": "No reply style or signature provided.",
+   "alternatives": [
+    "Client-provided tone"
+   ],
    "asked": false,
    "applies_to": [
     "replies"
    ]
   },
   {
-   "id": "DF12",
-   "topic": "money guards",
-   "decision": "No money tools; app moves no money",
-   "reason": "tools.json is null",
-   "alternatives": [],
+   "id": "D4",
+   "topic": "Money guards",
+   "decision": "No money tools; zero money actions per entity; test mode only.",
+   "reason": "No tools or approval limits known.",
+   "alternatives": [
+    "Enable once tools and limits are known"
+   ],
    "asked": false,
    "applies_to": [
     "guards"
    ]
-  },
-  {
-   "id": "DF13",
-   "topic": "scope",
-   "decision": "Everything handed to a person until inputs exist",
-   "reason": "Empty inputs",
-   "alternatives": [],
-   "asked": false,
-   "applies_to": [
-    "D1"
-   ]
   }
  ],
- "decisions": [
-  {
-   "source": [
-    {
-     "kind": "request",
-     "ref": "request.txt",
-     "quote": "Talk to the team."
-    }
-   ],
-   "default": {
-    "reason": "No interview with the team took place (conversation is empty).",
-    "alternatives": [],
-    "confirm_question": "Can we interview the team and get the tool list and written policy?",
-    "asked": false
-   },
-   "id": "D1",
-   "decision": "Every ticket type is handed to a person and the app moves no money until tools, policy and team answers are supplied.",
-   "reason": "conversation.jsonl and samples.jsonl are empty and tools.json, view.json and policy_pages.json are null, so there is no tool to call and no policy to apply.",
-   "alternatives": [
-    "guess tools and thresholds"
-   ]
-  }
- ],
+ "decisions": [],
  "open_questions": [
   {
-   "topic": "Tools",
-   "why_unresolved": "inputs/tools.json is null, so there are no system calls to build against."
+   "topic": "Brief / view (people, delivery kinds)",
+   "why_unresolved": "inputs/view.json contains null."
+  },
+  {
+   "topic": "Tool catalogue",
+   "why_unresolved": "inputs/tools.json contains null; no services can be listed."
+  },
+  {
+   "topic": "Written policy (R-rules)",
+   "why_unresolved": "inputs/policy_pages.json contains null."
   },
   {
    "topic": "Team interview",
-   "why_unresolved": "inputs/conversation.jsonl is empty, so no requirements were heard from people."
-  },
-  {
-   "topic": "Written policy",
-   "why_unresolved": "inputs/policy_pages.json is null, so there are no R-numbered rules, cutoffs or amounts."
-  },
-  {
-   "topic": "Brief, people and delivery kinds",
-   "why_unresolved": "inputs/view.json is null."
+   "why_unresolved": "inputs/conversation.jsonl is empty; no P-rules or personas can be derived."
   },
   {
    "topic": "Practice samples",
-   "why_unresolved": "inputs/samples.jsonl is empty, so money units and response shapes are unknown."
+   "why_unresolved": "inputs/samples.jsonl is empty; no sample responses or money units can be confirmed."
   }
  ],
- "changelog": []
+ "changelog": [
+  {
+   "version": "1.0.0",
+   "order_id": "larkspur-order-1",
+   "summary": "Skeleton mold: inputs (view, tools, policy, conversation, samples) were empty; all tickets hand to a person.",
+   "rules_added": [
+    "S1"
+   ],
+   "rules_changed": []
+  }
+ ]
 }
